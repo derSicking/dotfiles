@@ -1,0 +1,10 @@
+{
+  // AI reviewer for permissions that resolve to "ask". Allow/deny rules are
+  // handled by OpenCode first; only the ambiguous middle reaches this model.
+  "model": "opencode-go/gpt-6-luna",
+  "variant": "medium",
+  "timeoutMs": 30000,
+  "confidenceThreshold": 0.8,
+  "escalationMode": "manual",
+  "audit": true,
+}

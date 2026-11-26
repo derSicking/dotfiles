@@ -145,4 +145,5 @@
     { "action": "shell", "resource": "reboot *", "effect": "deny" },
   ],
   "update": "notify",
+  "plugins": ["opencode-permission-reviewer"],
 }
