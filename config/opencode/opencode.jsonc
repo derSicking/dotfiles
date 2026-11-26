@@ -112,6 +112,13 @@
     { "action": "read", "resource": "~/.dotfiles/secrets/*", "effect": "deny" },
 
     { "action": "external_directory", "resource": "*", "effect": "ask" },
+    // Herdr's worktree root is part of the agent workspace, not arbitrary
+    // external state. Any agent may create/open checkouts there.
+    {
+      "action": "external_directory",
+      "resource": "~/Projects/.herdr-worktrees/*",
+      "effect": "allow",
+    },
 
     { "action": "shell", "resource": "npm test *", "effect": "allow" },
     { "action": "shell", "resource": "npm run test *", "effect": "allow" },
@@ -145,7 +152,6 @@
     // Let a coordinator drive Herdr without reviewer latency. Server,
     // session, machine, plugin, and update commands stay behind ask/deny.
     { "action": "shell", "resource": "herdr agent *", "effect": "allow" },
-    { "action": "shell", "resource": "herdr-worktree *", "effect": "allow" },
     { "action": "shell", "resource": "herdr workspace *", "effect": "allow" },
     {
       "action": "shell",
