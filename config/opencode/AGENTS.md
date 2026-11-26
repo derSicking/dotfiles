@@ -17,6 +17,13 @@ Parse `.result.root_pane.pane_id` from the JSON. Do not create project-local
 `.worktrees` directories. Do not create worktrees unless the user or a
 coordinator explicitly asks for that topology.
 
+From a linked worktree, resolve the main checkout first:
+
+```sh
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+herdr worktree create --cwd "$main" --branch task/<slug> --label <name> --no-focus
+```
+
 One writer per worktree. To start a child:
 
 ```sh
