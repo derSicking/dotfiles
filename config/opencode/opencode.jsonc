@@ -141,6 +141,30 @@
     { "action": "shell", "resource": "rm -rf ~", "effect": "deny" },
     { "action": "shell", "resource": "shutdown *", "effect": "deny" },
     { "action": "shell", "resource": "reboot *", "effect": "deny" },
+
+    // Let a coordinator drive Herdr without reviewer latency. Server,
+    // session, machine, plugin, and update commands stay behind ask/deny.
+    { "action": "shell", "resource": "herdr agent *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr workspace *", "effect": "allow" },
+    {
+      "action": "shell",
+      "resource": "herdr worktree create *",
+      "effect": "allow",
+    },
+    {
+      "action": "shell",
+      "resource": "herdr worktree open *",
+      "effect": "allow",
+    },
+    {
+      "action": "shell",
+      "resource": "herdr worktree list *",
+      "effect": "allow",
+    },
+    { "action": "shell", "resource": "herdr pane *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr tab *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr status *", "effect": "allow" },
+    { "action": "shell", "resource": "jq *", "effect": "allow" },
   ],
   "update": "notify",
   "plugins": ["opencode-permission-reviewer"],
