@@ -165,6 +165,25 @@
     { "action": "shell", "resource": "herdr tab *", "effect": "allow" },
     { "action": "shell", "resource": "herdr status *", "effect": "allow" },
     { "action": "shell", "resource": "jq *", "effect": "allow" },
+
+    // Read-only preflight the Herdr skill uses before dispatching.
+    { "action": "skill", "resource": "herdr", "effect": "allow" },
+    { "action": "shell", "resource": "test *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr --help *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr --version *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr worktree", "effect": "allow" },
+    { "action": "shell", "resource": "command -v *", "effect": "allow" },
+    {
+      "action": "shell",
+      "resource": "herdr worktree --help *",
+      "effect": "allow",
+    },
+    {
+      "action": "shell",
+      "resource": "git branch --show-current *",
+      "effect": "allow",
+    },
+    { "action": "shell", "resource": "git worktree list *", "effect": "allow" },
   ],
   "update": "notify",
   "plugins": ["opencode-permission-reviewer"],
