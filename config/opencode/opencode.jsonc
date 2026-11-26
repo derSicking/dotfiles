@@ -145,6 +145,7 @@
     // Let a coordinator drive Herdr without reviewer latency. Server,
     // session, machine, plugin, and update commands stay behind ask/deny.
     { "action": "shell", "resource": "herdr agent *", "effect": "allow" },
+    { "action": "shell", "resource": "herdr-worktree *", "effect": "allow" },
     { "action": "shell", "resource": "herdr workspace *", "effect": "allow" },
     {
       "action": "shell",
