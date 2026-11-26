@@ -1,0 +1,31 @@
+# Herdr configuration.
+#
+# Herdr writes logs and session state into ~/.config/herdr/, so the dotfiles
+# repo links only this file (see config/herdr/dotfile_setup), never the
+# directory.
+
+onboarding = false
+
+[ui.toast]
+delivery = "system"
+delay_seconds = 1
+
+[worktrees]
+directory = "~/Projects/.herdr-worktrees"
+
+# Open nvim in a split to the right, at the focused pane's working directory.
+# This is the "edit alongside the agent" shortcut.
+[[keys.command]]
+key = "prefix+shift+e"
+type = "shell"
+command = "herdr-edit"
+description = "edit here in nvim (split)"
+
+# Quick modal editor over the current tab.
+[[keys.command]]
+key = "prefix+ctrl+e"
+type = "popup"
+command = "nvim"
+description = "edit here in nvim (popup)"
+width = "90%"
+height = "90%"

@@ -20,3 +20,10 @@ dotfiles.
 - bat
 - htop
 - jq
+- herdr
+
+`herdr` is not a distro package. Install it with:
+
+```sh
+curl -fsSL https://herdr.dev/install.sh | sh
+```

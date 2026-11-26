@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+set -e
+
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+CONFIG_DIR="$HOME/.config/herdr"
+
+# Herdr manages runtime data (logs, session state, snapshots) in this
+# directory, so link individual config files rather than the whole directory.
+mkdir -p "$CONFIG_DIR"
+
+for f in "$SCRIPT_DIR"/*; do
+  base=$(basename "$f")
+  [ "$base" = "dotfile_setup" ] && continue
+  if [ -e "$CONFIG_DIR/$base" ] || [ -L "$CONFIG_DIR/$base" ]; then
+    echo "$base found in $CONFIG_DIR, skipping"
+    continue
+  fi
+  ln -sf "$f" "$CONFIG_DIR/$base"
+done
+
+# Register Herdr's OpenCode integration when both tools are present. The
+# generated plugin files are gitignored and rebuilt by this command.
+if command -v herdr >/dev/null 2>&1 && command -v opencode >/dev/null 2>&1; then
+  mkdir -p "$HOME/.config/opencode"
+  herdr integration install opencode >/dev/null \
+    || echo "warning: could not install Herdr's OpenCode integration"
+fi

@@ -6,3 +6,4 @@ config/rofi/theme.rasi
 # Generated at runtime
 __pycache__/
 config/opencode/skills/synced/
+config/opencode/plugins/herdr-agent-state.js

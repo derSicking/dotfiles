@@ -1,0 +1,25 @@
+#!/usr/bin/env zsh
+# herdr-edit — open nvim in a split beside the calling pane, at that pane's cwd.
+#
+# Bound to prefix+shift+e in Herdr. Also works when run from a Herdr pane
+# shell, and accepts optional paths/arguments for nvim.
+
+set -euo pipefail
+
+pane="${HERDR_ACTIVE_PANE_ID:-${HERDR_PANE_ID:-}}"
+if [[ -z "$pane" ]]; then
+  print -u2 "herdr-edit: not inside a Herdr pane"
+  exit 1
+fi
+
+cwd="${HERDR_ACTIVE_PANE_CWD:-$PWD}"
+
+result=$(herdr pane split "$pane" --direction right --cwd "$cwd" --focus)
+new_pane=$(print -r -- "$result" | python3 -c 'import json, sys; print(json.load(sys.stdin)["result"]["pane"]["pane_id"])')
+
+cmd="nvim"
+for arg in "$@"; do
+  cmd+=" ${(q)arg}"
+done
+
+herdr pane run "$new_pane" "$cmd"
