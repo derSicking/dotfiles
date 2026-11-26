@@ -1,22 +1,60 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-CONFIG_DIR="$HOME/.config/opencode"
+TARGET="$HOME/.config/opencode"
 
-# OpenCode manages runtime data (plugins, agents, themes) in this directory,
-# so we symlink individual config files rather than the whole subdirectory.
-mkdir -p "$CONFIG_DIR"
-
-for f in "$SCRIPT_DIR"/*; do
-  base=$(basename "$f")
-  [ "$base" = "dotfile_setup" ] && continue
-  # Skip if the target already exists (real dir/file or symlink): re-linking
-  # an existing symlink-to-directory creates a nested link (e.g. agents/agents).
-  if [ -e "$CONFIG_DIR/$base" ] || [ -L "$CONFIG_DIR/$base" ]; then
-    echo "$base found in $CONFIG_DIR, skipping"
-    continue
+# OpenCode stores both managed config and runtime state in this directory.
+# Symlink the whole directory so atomic writers such as `opencode plugin add`
+# update the repo instead of replacing file-level symlinks.
+if [ -L "$TARGET" ]; then
+  current=$(readlink -f "$TARGET")
+  if [ "$current" = "$SCRIPT_DIR" ]; then
+    exit 0
   fi
-  ln -sf "$f" "$CONFIG_DIR/$base"
-done
+  echo "error: $TARGET points to $current, expected $SCRIPT_DIR" >&2
+  exit 1
+fi
+
+if [ -d "$TARGET" ]; then
+  # Replacing the directory under a running OpenCode would be a bad time.
+  if pgrep -u "$UID" -f '(^|/)opencode(\.exe)?( |$)' >/dev/null 2>&1; then
+    echo "OpenCode is running. Quit it before migrating $TARGET." >&2
+    exit 1
+  fi
+
+  backup="$TARGET.pre-symlink"
+  if [ -e "$backup" ]; then
+    echo "error: $backup already exists; resolve it before re-running." >&2
+    exit 1
+  fi
+
+  echo "Migrating $TARGET to a symlink (backup: $backup)"
+  mv "$TARGET" "$backup"
+
+  # Runtime files OpenCode generates or rewrites. Managed config already lives
+  # in SCRIPT_DIR and is left untouched.
+  for entry in \
+    cli.json \
+    service.json \
+    tui.jsonc \
+    herdr-opencode \
+    herdr-tui-session.js \
+    node_modules \
+    package.json \
+    package-lock.json \
+    bun.lock
+  do
+    if [ -e "$backup/$entry" ]; then
+      rm -rf "$SCRIPT_DIR/$entry"
+      mv "$backup/$entry" "$SCRIPT_DIR/$entry"
+    fi
+  done
+
+  ln -s "$SCRIPT_DIR" "$TARGET"
+  echo "Migrated. Remove $backup after verifying OpenCode starts normally."
+  exit 0
+fi
+
+ln -s "$SCRIPT_DIR" "$TARGET"

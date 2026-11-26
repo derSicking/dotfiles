@@ -1,0 +1,12 @@
+# Runtime state written by OpenCode and its integrations. Managed config
+# (opencode.jsonc, cli.json, permission-reviewer.jsonc, agents/, commands/,
+# plugins/, skills/) is committed.
+node_modules/
+package.json
+package-lock.json
+bun.lock
+service.json
+tui.jsonc
+herdr-opencode/
+herdr-tui-session.js
+plugins/herdr-agent-state.js

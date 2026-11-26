@@ -8,8 +8,8 @@ Clone to `$HOME/.dotfiles/`, then run `./install` from the repo root.
 `dotfile_setup` (all of them first), then every script named `dotfile_link`,
 anywhere in the tree:
 
-- **`dotfile_setup`** — one-time installs (nvm, tpm, oh-my-zsh, opencode file
-  links).
+- **`dotfile_setup`** — one-time installs (nvm, tpm, oh-my-zsh, opencode config
+  directory).
 - **`dotfile_link`** — symlinks a repo subtree to its `$HOME` location, then
   removes the linked copy of itself.
 
@@ -42,11 +42,14 @@ Per-window sway rules are auto-generated in `config/sway/config.d/` by
 
 ## Config linking quirks
 
-- `config/dotfile_link` skips subdirectories already present in `~/.config/`
-  (apps that manage their own runtime data, like opencode, are never
-  overwritten).
-- `config/opencode/dotfile_setup` symlinks individual files (not the whole
-  subdirectory) into `~/.config/opencode/`, which opencode itself also manages.
+- `config/dotfile_link` skips subdirectories already present in `~/.config/`.
+- `config/opencode/dotfile_setup` installs `config/opencode/` as a
+  whole-directory symlink at `~/.config/opencode`. If a real directory already
+  exists, it migrates the runtime files into the repo and leaves a
+  `*.pre-symlink` backup; it refuses to run while OpenCode is running. Runtime
+  files (`node_modules/`, `service.json`, `tui.jsonc`, Herdr integration files)
+  are gitignored; managed config is committed. This means tools like
+  `opencode plugin add` write into the repo instead of replacing a file symlink.
 
 ## Special files at repo root
 
