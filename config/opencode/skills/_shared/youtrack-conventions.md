@@ -50,7 +50,7 @@ Rules:
 Size is relative, not absolute: it says how big an issue is _for its type_, on
 no global scale.
 
-- A work ticket (Bug, User-Story, Chore) may be any size through XL. XL is the
+- A work ticket (Bug, User Story, Chore) may be any size through XL. XL is the
   edge: a work ticket that large is at the limit of one work session, just short
   of being split (or of the work becoming a Feature).
 - A Feature is sized relative to other Features; it may be small next to a large
@@ -89,7 +89,7 @@ priorities, descending along the Feature's dependency order.
 - Feature: design is sound; a bounded, finishable scope (not a subsystem
   bucket); a reasonable subtask set (at least two); dependencies recorded; no
   open questions.
-- User-Story: concrete want + acceptance criteria; the user may be the developer
+- User Story: concrete want + acceptance criteria; the user may be the developer
   — a dev tool or instrumentation affordance the developer can exercise is a
   User Story.
 - Bug: repro steps + expected vs actual.
@@ -113,7 +113,7 @@ Anything short of the bar stays in To Refine.
 
 Per type:
 
-- User-Story: acceptance criteria verified, including manual verification of the
+- User Story: acceptance criteria verified, including manual verification of the
   affordance via a concrete playbook the user can follow; changes committed with
   explicit approval.
 - Bug: acceptance criteria verified; changes committed with explicit approval.

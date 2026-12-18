@@ -47,7 +47,7 @@ created as an obvious milestone whose subtasks are not yet cut — refinement
 fills the set out; by Ready it must have a reasonable subtask set (at least
 two).
 
-- **Work tickets** (Bug, User-Story, Chore, Idea) — refined individually →
+- **Work tickets** (Bug, User Story, Chore, Idea) — refined individually →
   Ready.
 - **Feature tickets** in To Refine — refine means reviewing the feature's design
   and usefulness, and reviewing its whole subtask set (including subtasks still

@@ -28,12 +28,12 @@ repo in.
 
 1. **Understand the capture.** Restate it in one line. Decide the `type:`:
    - a concrete want or requirement; the user may be the developer (a dev tool
-     or instrumentation affordance) → `user-story`
-   - a loose thought → `idea`
-   - something broken → `bug`
-   - technical foundation or upkeep with no new affordance → `chore`
+     or instrumentation affordance) → `User Story`
+   - a loose thought → `Idea`
+   - something broken → `Bug`
+   - technical foundation or upkeep with no new affordance → `Chore`
 
-   Ask only when it is genuinely ambiguous. Default loose thoughts to `idea`.
+   Ask only when it is genuinely ambiguous. Default loose thoughts to `Idea`.
    Keep it low-friction: a few quick follow-ups at most, and only about what
    context is welcome.
 

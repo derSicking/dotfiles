@@ -29,7 +29,7 @@ repo in.
 
 1. **Read the ticket.** `ytmcp.issue_read` — description, definition of done,
    comments, links. The DoD depends on the ticket's `Type` (per the shared
-   conventions): User-Story acceptance criteria include manual verification of
+   conventions): User Story acceptance criteria include manual verification of
    the affordance; Bug needs its acceptance criteria verified; Chore's technical
    outcome is verified by automated tests and measurement, not a manual play
    test.
