@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Toggle a tmux pane between its session and its own Wayland window.
+#
+#   pop out: move the pane into a fresh session "pop-<id>" and attach a new
+#            ghostty window to it. Closing the pane closes the window.
+#   pop in:  run again inside a popped window: the pane goes back to its
+#            origin session as a new window and the ghostty window closes.
+#
+# Usage: tmux-pop-pane [pane-id]   (bound to prefix + P in tmux.conf)
+
+set -euo pipefail
+
+pane=${1:-$(tmux display-message -p '#{pane_id}')}
+session=$(tmux display-message -p -t "$pane" '#{session_name}')
+origin=$(tmux show-options -qv -t "$session" @pop-origin || true)
+
+if [[ -n "$origin" ]]; then
+  # Pop in. Moving the last window out destroys the pop session, which
+  # detaches its client and closes the ghostty window.
+  if ! tmux has-session -t "=$origin" 2>/dev/null; then
+    tmux new-session -d -s "$origin" -c "$(tmux display-message -p -t "$pane" '#{pane_current_path}')"
+  fi
+  tmux break-pane -s "$pane" -t "=$origin:"
+  exit 0
+fi
+
+# Pop out. A single-pane window is fine to move too: break-pane handles both.
+name="pop-${pane#%}"
+cwd=$(tmux display-message -p -t "$pane" '#{pane_current_path}')
+
+tmux new-session -d -s "$name" -c "$cwd"
+placeholder=$(tmux display-message -p -t "=$name:" '#{window_id}')
+tmux break-pane -d -s "$pane" -t "=$name:"
+tmux kill-window -t "$placeholder"
+tmux set-option -t "$name" @pop-origin "$session"
+
+# The tmux server may have been started outside the graphical session.
+if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+  WAYLAND_DISPLAY=$(tmux show-environment -g WAYLAND_DISPLAY 2>/dev/null | cut -d= -f2-)
+  export WAYLAND_DISPLAY
+fi
+
+setsid -f ghostty --class=com.mitchellh.ghostty.tmuxpop --title="tmux: $name" \
+  -e tmux attach-session -t "=$name" >/dev/null 2>&1
