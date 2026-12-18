@@ -119,16 +119,19 @@ input "type:pointer" {
     bindsym $mod+Up focus up
     bindsym $mod+Right focus right
 
-    # Move the focused window with the same, but add Shift
-    bindsym $mod+Shift+$left move left
-    bindsym $mod+Shift+$down move down
-    bindsym $mod+Shift+$up move up
-    bindsym $mod+Shift+$right move right
+    # Swap the focused window with its neighbour, the same keys plus Shift.
+    # Swapping keeps the layout's shape (move would regroup windows); focus
+    # stays with the window. Inside a tab stack this reorders the tabs; at a
+    # screen edge it swaps with the window on the next monitor.
+    bindsym $mod+Shift+$left mark --add _swap; focus left; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+$down mark --add _swap; focus down; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+$up mark --add _swap; focus up; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+$right mark --add _swap; focus right; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
     # Ditto, with arrow keys
-    bindsym $mod+Shift+Left move left
-    bindsym $mod+Shift+Down move down
-    bindsym $mod+Shift+Up move up
-    bindsym $mod+Shift+Right move right
+    bindsym $mod+Shift+Left mark --add _swap; focus left; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+Down mark --add _swap; focus down; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+Up mark --add _swap; focus up; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
+    bindsym $mod+Shift+Right mark --add _swap; focus right; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap
 
 #
 # Workspaces:
@@ -170,16 +173,14 @@ input "type:pointer" {
 #
 # Layout stuff:
 #
-    # You can "split" the current object of your focus with
-    # $mod+b or $mod+v, for horizontal and vertical splits
-    # respectively.
-    bindsym $mod+b splith
-    bindsym $mod+v splitv
+    # autotiling.py arranges new windows: beside a wide window, below a tall
+    # one. There are no manual splits or group selection on purpose.
 
-    # Switch the current container between different layout styles
-    # bindsym $mod+s layout stacking
-    # bindsym $mod+t layout tabbed
-    bindsym $mod+s layout toggle split
+    # Tabs: make the focused window's spot a tab stack (new windows opened
+    # from it, or dragged onto its tab bar with $mod held, become tabs) /
+    # lay a stack's windows out side by side again
+    bindsym $mod+w split v; layout tabbed
+    bindsym $mod+Shift+w layout splith
 
     # Make the current focus fullscreen
     bindsym $mod+f fullscreen
@@ -189,9 +190,6 @@ input "type:pointer" {
 
     # Swap focus between the tiling area and the floating area
     bindsym $mod+space focus mode_toggle
-
-    # Move focus to the parent container
-    # bindsym $mod+a focus parent
 #
 # Scratchpad:
 #
@@ -229,6 +227,16 @@ mode "resize" {
 }
 bindsym $mod+r mode "resize"
 
+# Resize directly, without entering resize mode
+bindsym $mod+Mod1+$left resize shrink width 40px
+bindsym $mod+Mod1+$down resize grow height 40px
+bindsym $mod+Mod1+$up resize shrink height 40px
+bindsym $mod+Mod1+$right resize grow width 40px
+bindsym $mod+Mod1+Left resize shrink width 40px
+bindsym $mod+Mod1+Down resize grow height 40px
+bindsym $mod+Mod1+Up resize shrink height 40px
+bindsym $mod+Mod1+Right resize grow width 40px
+
 #
 # Rice
 #
@@ -239,6 +247,11 @@ default_border none
 
 # Catppuccin title bar colors (for tabbed/stacked layouts); darkman switches this file
 include theme.conf
+# Tab and title bar text, matching waybar
+font pango:Noto Sans 10
+
+# Split each new window along the longer side of the focused one
+exec ~/.config/sway/autotiling.py
 
 # No shadow on a window that is alone on its workspace (it would fall onto waybar)
 exec ~/.config/sway/smart-shadows.py
