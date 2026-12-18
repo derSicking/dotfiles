@@ -112,6 +112,11 @@
     { "action": "read", "resource": "~/.dotfiles/secrets/*", "effect": "deny" },
 
     { "action": "external_directory", "resource": "*", "effect": "ask" },
+    {
+      "action": "external_directory",
+      "resource": "~/.config/opencode/skills/*",
+      "effect": "allow",
+    },
     // Herdr's worktree root is part of the agent workspace, not arbitrary
     // external state. Any agent may create/open checkouts there.
     {
@@ -138,9 +143,27 @@
     { "action": "shell", "resource": "go test *", "effect": "allow" },
     { "action": "shell", "resource": "go build *", "effect": "allow" },
     { "action": "shell", "resource": "git add *", "effect": "allow" },
-    { "action": "shell", "resource": "git commit *", "effect": "ask" },
+    { "action": "shell", "resource": "git switch *", "effect": "allow" },
+    { "action": "shell", "resource": "git checkout *", "effect": "allow" },
+    { "action": "shell", "resource": "mkdir *", "effect": "allow" },
+    { "action": "shell", "resource": "cp *", "effect": "allow" },
+    { "action": "shell", "resource": "mv *", "effect": "allow" },
+    { "action": "shell", "resource": "rsync *", "effect": "allow" },
+    { "action": "shell", "resource": "sed -n *", "effect": "allow" },
+    { "action": "shell", "resource": "pgrep *", "effect": "allow" },
+    { "action": "shell", "resource": "pkill *", "effect": "allow" },
 
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    // A dispatched agent owns its ticket end to end: it runs the repository's
+    // build, commits, pushes its branch, opens the pull request and works the
+    // review without a coordinator in the loop. `sed -i`, `git reset --hard`
+    // and `git clean` stay behind ask, and Gitea protects main.
+    { "action": "shell", "resource": "./gradlew *", "effect": "allow" },
+    { "action": "shell", "resource": "gradlew *", "effect": "allow" },
+    { "action": "gitea_*", "resource": "*", "effect": "allow" },
+    { "action": "automation_*", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "allow" },
+
+    { "action": "shell", "resource": "git push *", "effect": "allow" },
     { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
     { "action": "shell", "resource": "git clean *", "effect": "ask" },
     { "action": "shell", "resource": "sudo *", "effect": "deny" },
@@ -175,6 +198,7 @@
 
     // Read-only preflight the Herdr skill uses before dispatching.
     { "action": "skill", "resource": "herdr", "effect": "allow" },
+    { "action": "skill", "resource": "opencode", "effect": "allow" },
     { "action": "shell", "resource": "test *", "effect": "allow" },
     { "action": "shell", "resource": "herdr --help *", "effect": "allow" },
     { "action": "shell", "resource": "herdr --version *", "effect": "allow" },
