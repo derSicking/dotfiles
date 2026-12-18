@@ -1,6 +1,13 @@
 #!/bin/sh
 # darkman/50-sway-theme — switch sway title bar colours on mode change
 # $1 is "dark" or "light" (set by darkman)
+#
+# theme.conf is what sway reads at startup; the running session gets the same
+# client.* lines through swaymsg. No `swaymsg reload`: it respawns waybar,
+# which loses tray icons that register only once (EasyEffects).
 
-cp "$HOME/.dotfiles/config/sway/theme-$1.conf" "$HOME/.config/sway/theme.conf"
-swaymsg reload
+theme="$HOME/.dotfiles/config/sway/theme-$1.conf"
+cp "$theme" "$HOME/.config/sway/theme.conf"
+grep '^client\.' "$theme" | while read -r line; do
+  swaymsg "$line" >/dev/null
+done

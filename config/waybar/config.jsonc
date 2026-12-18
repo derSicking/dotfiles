@@ -7,6 +7,9 @@
   "ipc": true,
   "bar_id": "bar-0",
   "on-sigusr1": "reload",
+  // Pick up theme.css swaps (darkman) without a full reload, which would
+  // rebuild the tray and lose icons that register only once (EasyEffects).
+  "reload_style_on_change": true,
   "spacing": 0, // Modules are separated by their borders
   // Choose the order of the modules
   "modules-left": ["custom/apps", "sway/mode"],

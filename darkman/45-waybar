@@ -1,4 +1,4 @@
 #!/bin/sh
-# switch waybar colour theme on mode change
+# switch waybar colour theme on mode change; waybar reloads the style itself
+# (reload_style_on_change), so no signal: a full reload would drop tray icons
 cp "$HOME/.dotfiles/config/waybar/theme-$1.css" "$HOME/.config/waybar/theme.css"
-pkill -SIGUSR1 waybar 2>/dev/null || true
