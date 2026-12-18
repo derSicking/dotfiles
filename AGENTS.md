@@ -33,9 +33,10 @@ Packages listed in `stuff-to-install.md` must be installed **before** `install`.
 
 ## Theming gotcha
 
-`config/waybar/theme.css`, `config/sway/theme.conf`, `config/rofi/theme.rasi`
-are gitignored and regenerated at runtime by darkman hooks (`darkman/45-waybar`,
-`darkman/50-sway-theme`, `darkman/35-rofi`) from the committed
+`config/waybar/theme.css`, `config/sway/theme.conf`, `config/rofi/theme.rasi`,
+`config/dunst/dunstrc.d/theme.conf` are gitignored and regenerated at runtime by
+darkman hooks (`darkman/45-waybar`, `darkman/50-sway-theme`, `darkman/35-rofi`,
+`darkman/55-dunst`) from the committed
 `theme-{light,dark}.*` variants. Edit the variants, never the generated files.
 Per-window sway rules are auto-generated in `config/sway/config.d/` by
 `local-bin/scripts/sway-window-rule`.

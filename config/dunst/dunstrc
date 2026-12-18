@@ -1,0 +1,46 @@
+# Dunst notification daemon — layout and behaviour.
+# Colours live in theme-{light,dark}.conf; darkman/55-dunst copies the active
+# one to dunstrc.d/theme.conf (gitignored) and reloads dunst.
+
+[global]
+    # Show on the output sway considers active (last interacted with),
+    # instead of always output 0 (the leftmost screen).
+    follow = keyboard
+
+    # Waybar is at the bottom, so notifications go top-right.
+    origin = top-right
+    offset = (12, 12)
+    width = (280, 420)
+    height = (0, 200)
+    notification_limit = 5
+    gap_size = 6
+
+    font = Roboto 10
+    padding = 10
+    horizontal_padding = 14
+    text_icon_padding = 12
+    frame_width = 1
+    corner_radius = 8
+    separator_height = 0
+    min_icon_size = 32
+    max_icon_size = 48
+
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    ellipsize = end
+    show_age_threshold = 60
+    stack_duplicates = true
+    hide_duplicate_count = false
+
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
+
+[urgency_low]
+    timeout = 5
+
+[urgency_normal]
+    timeout = 8
+
+[urgency_critical]
+    timeout = 0

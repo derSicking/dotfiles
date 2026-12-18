@@ -1,0 +1,5 @@
+#!/bin/sh
+# switch dunst colour theme on mode change
+mkdir -p "$HOME/.config/dunst/dunstrc.d"
+cp "$HOME/.dotfiles/config/dunst/theme-$1.conf" "$HOME/.config/dunst/dunstrc.d/theme.conf"
+dunstctl reload 2>/dev/null || true
