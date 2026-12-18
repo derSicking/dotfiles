@@ -1,7 +1,7 @@
 @import url("theme.css");
 
 * {
-  font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Noto Sans", "Font Awesome 6 Free";
   font-size: 12px;
 }
 
@@ -11,41 +11,57 @@ window#waybar {
   border-top: 1px solid @border;
 }
 
-#workspaces button {
-  padding: 1px 6px 0 6px;
-  background: transparent;
+/* Neutralise the GTK theme's button decoration */
+button {
   border: none;
-  border-right: 1px solid @border;
   border-radius: 0;
-  color: @text;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* ── Workspaces ──────────────────────────────────────────── */
+
+#workspaces button {
+  padding: 0 8px;
+  background: transparent;
+  border-right: 1px solid @border;
+  color: @subtext;
+}
+
+#workspaces button:first-child {
+  border-left: 1px solid @border;
 }
 
 #workspaces button:hover {
   background: @module-bg;
-  border: none;
-  border-right: 1px solid @border;
   color: @text;
 }
 
-#workspaces button.focused,
-#workspaces button.active {
+/* Shown on another output */
+#workspaces button.visible {
   background: @module-bg;
-  border: none;
-  border-right: 1px solid @border;
   color: @text;
+}
+
+#workspaces button.focused {
+  background: @module-hi;
+  color: @text;
+  box-shadow: inset 0 -2px @accent;
 }
 
 #workspaces button.urgent {
-  background-color: @urgent;
+  background: @urgent;
+  color: @on-accent;
 }
 
 #mode {
-  padding: 1px 6px 0 6px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid @border;
-  color: @text;
+  padding: 0 8px;
+  background: @accent;
+  color: @on-accent;
+  font-weight: bold;
 }
+
+/* ── Modules ─────────────────────────────────────────────── */
 
 #custom-apps,
 #custom-darkman,
@@ -55,25 +71,26 @@ window#waybar {
 #pulseaudio,
 #tray,
 #power-profiles-daemon {
-  padding: 1px 8px 0 8px;
+  padding: 0 10px;
   background: @module-bg;
-  border: none;
-  border-right: 1px solid @border;
-  border-left: 1px solid @border;
   color: @text;
-}
-
-.modules-left {
-  margin: 0;
-}
-
-.modules-center {
-  margin: 0;
   border-left: 1px solid @border;
 }
 
-.modules-right {
-  margin: 0;
+/* Leftmost module: divider on the inside edge instead */
+#custom-apps {
+  border-left: none;
+  border-right: 1px solid @border;
+}
+
+#custom-apps:hover,
+#custom-darkman:hover,
+#pulseaudio:hover {
+  background: @module-hi;
+}
+
+#pulseaudio.muted {
+  color: @subtext;
 }
 
 #tray > .passive {

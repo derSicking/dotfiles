@@ -1,24 +1,12 @@
-/* Light mode — Catppuccin Latte palette */
-@define-color text     #1e2030;
-@define-color base     #eff1f5;
-@define-color surface0 #ccd0da;
-@define-color surface1 #bcc0cc;
-@define-color surface2 #acb0be;
-@define-color overlay0 #9ca0b0;
-@define-color lavender #7287fd;
+/* Light mode — Catppuccin Latte */
+@define-color text       #4c4f69;
+@define-color subtext    #6c6f85;
+@define-color on-accent  #eff1f5;
+@define-color accent     #7287fd;
+@define-color urgent     #d20f39;
 
-@define-color shadow         alpha(#eff1f5, 0.35);
-@define-color border         alpha(#7c7f90, 0.75);
-@define-color border-hover   @border;
-
-@define-color mod-bg-top            alpha(#eff1f5, 0.7);
-@define-color mod-bg-bottom         alpha(#eff1f5, 0.2);
-@define-color btn-bg-top            alpha(#eff1f5, 0.3);
-@define-color btn-bg-bottom         alpha(#eff1f5, 0.2);
-@define-color btn-bg-hover-top      alpha(#ccd0da, 0.7);
-@define-color btn-bg-hover-bottom   alpha(#acb0be, 0.55);
-
-@define-color bar-bg alpha(#eff1f5, 0.55);
-@define-color module-bg alpha(#ccd0da, 0.5);
-
-@define-color urgent #d20f39;
+/* More opaque than dark: a pale translucent bar takes on the wallpaper's tint */
+@define-color bar-bg     alpha(#eff1f5, 0.8);
+@define-color module-bg  alpha(#ccd0da, 0.5);
+@define-color module-hi  alpha(#acb0be, 0.6);
+@define-color border     alpha(#8c8fa1, 0.6);
