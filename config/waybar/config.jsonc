@@ -42,12 +42,33 @@
   "sway/workspaces": {
     "disable-scroll": true,
     "all-outputs": false,
-    "format": "{icon}",
-    "format-icons": {
-      // "1": "",
-      // "2": "",
-      // "3": "",
-      "urgent": "",
+    // Workspace number plus one icon per window on it
+    // Every window label starts with its own gap (two spaces), so an empty
+    // workspace renders just its number, centred
+    "format": "{name}{windows}",
+    // Dimmed line between windows; icon and label of one window stay tight
+    "format-window-separator": "  <span alpha='40%'>│</span>",
+    // Windows without a rule below
+    "window-rewrite-default": "  ",
+    // `class` matches app_id for Wayland windows, the X11 class otherwise
+    "window-rewrite": {
+      // tmux sets the title to "tmux: <session>" (tmux.conf); show the session,
+      // minus the "_" tmux-pick-session puts in place of a leading dot.
+      // Purely numeric (default) names don't match and get the plain icon.
+      "class<com.mitchellh.ghostty> title<tmux: _?(.*[^0-9].*)>": "   $1",
+      "class<com.mitchellh.ghostty>": "  ",
+      "class<google-chrome>": "  ",
+      "class<firefox|org.mozilla.firefox>": "  ",
+      "class<discord>": "  ",
+      "class<steam>": "  ",
+      "class<jetbrains-.*>": "  ",
+      "class<thunar>": "  ",
+      "class<zoom>": "  ",
+      "class<com.obsproject.Studio>": "  ",
+      "class<com.github.wwmm.easyeffects|pavucontrol|org.pulseaudio.pavucontrol>": "  ",
+      "class<com.gabm.satty>": "  ",
+      "class<mpv|vlc>": "  ",
+      "class<minecraft-launcher|Minecraft.*|org.prismlauncher.PrismLauncher|ninjabrainbot-Main>": "  ",
     },
     "persistent-workspaces": {
       "1": ["DP-1"],
