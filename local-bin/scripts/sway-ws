@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""
+Monitor-first workspace navigation for sway.
+
+  sway-ws monitor <output> <home>  Focus <output>, keeping whatever workspace
+                                   it shows. If <output> is already focused,
+                                   go to its home workspace <home> instead.
+  sway-ws new [--move]             Open the lowest unused workspace number on
+                                   the focused output; with --move, take the
+                                   focused window along.
+
+Workspaces 1-3 are each pinned to a monitor (sway/config), so `new` starts at
+FIRST_FREE: opening one of those would jump to another monitor.
+
+Bound in sway/config.d/62-bindings-workspaces.conf.
+"""
+
+import json
+import subprocess
+import sys
+
+FIRST_FREE = 4
+
+
+def sway(*args):
+    out = subprocess.run(['swaymsg', *args], check=True, capture_output=True, text=True).stdout
+    return json.loads(out) if out.strip() else None
+
+
+def command(cmd):
+    sway('--', cmd)
+
+
+def focused_output():
+    return next(o['name'] for o in sway('-t', 'get_outputs') if o['focused'])
+
+
+def monitor(output, home):
+    if focused_output() == output:
+        command(f'workspace number {home}')
+    else:
+        command(f'focus output {output}')
+
+
+def new(move):
+    used = {ws['num'] for ws in sway('-t', 'get_workspaces')}
+    num = next(n for n in range(FIRST_FREE, 1000) if n not in used)
+    if move:
+        command(f'move container to workspace number {num}; workspace number {num}')
+    else:
+        command(f'workspace number {num}')
+
+
+def main(argv):
+    if len(argv) == 3 and argv[0] == 'monitor':
+        monitor(argv[1], argv[2])
+    elif argv in (['new'], ['new', '--move']):
+        new(move=len(argv) == 2)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
