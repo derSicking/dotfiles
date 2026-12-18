@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+# Launch Claude Code with its voice call audio playing into Call-Share, so a
+# call app using the Call-Mic microphone hears it (see 60-call-mic.conf).
+#
+# Claude's audio stream is named after the installed version, so routing
+# chosen in pavucontrol is forgotten on every update. PULSE_SINK is not.
+#
+# Usage: claude-call [claude args...], then /voice call
+# Example: claude-call --continue
+
+set -euo pipefail
+
+exec env PULSE_SINK=Call-Share claude "$@"

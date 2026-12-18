@@ -8,13 +8,13 @@
 # therefore gets its own profile directory, which also keeps logins and
 # cookies separate.
 #
-# Usage: chrome-bus <Stream-Game|Stream-Music|Stream-Browser|Ears-Only> [chrome args...]
+# Usage: chrome-bus <Stream-Game|Stream-Music|Stream-Browser|Ears-Only|Call-Share> [chrome args...]
 # Example: chrome-bus Stream-Music --app=https://music.youtube.com
 
 set -euo pipefail
 
 usage() {
-  echo "usage: chrome-bus <Stream-Game|Stream-Music|Stream-Browser|Ears-Only> [chrome args...]" >&2
+  echo "usage: chrome-bus <Stream-Game|Stream-Music|Stream-Browser|Ears-Only|Call-Share> [chrome args...]" >&2
   echo "example: chrome-bus Stream-Music --app=https://music.youtube.com" >&2
   exit 2
 }
@@ -24,7 +24,7 @@ usage() {
 bus=$1
 shift
 case $bus in
-  Stream-Game|Stream-Music|Stream-Browser|Ears-Only) ;;
+  Stream-Game|Stream-Music|Stream-Browser|Ears-Only|Call-Share) ;;
   *) usage ;;
 esac
 
