@@ -20,11 +20,28 @@
     // "power-profiles-daemon",
     // "cpu",
     // "memory",
-    "tray",
+    "group/tray-drawer",
     "custom/darkman",
     "clock",
   ],
   // Modules configuration
+  // Tray icons hidden behind a button, revealed on click (like Windows'
+  // hidden-icons arrow)
+  "group/tray-drawer": {
+    "orientation": "inherit",
+    "drawer": {
+      "click-to-reveal": true,
+      "transition-duration": 250,
+      "transition-left-to-right": false,
+      "children-class": "tray-hidden",
+    },
+    "modules": ["custom/tray-toggle", "tray"],
+  },
+  "custom/tray-toggle": {
+    "format": "",
+    "tooltip-format": "Show tray icons",
+    "interval": "once",
+  },
   "custom/darkman": {
     "exec": "$HOME/.local/bin/scripts/darkman-status",
     "interval": "once",

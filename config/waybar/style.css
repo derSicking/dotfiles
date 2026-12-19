@@ -64,6 +64,7 @@ button {
 /* ── Modules ─────────────────────────────────────────────── */
 
 #custom-apps,
+#custom-tray-toggle,
 #custom-darkman,
 #clock,
 #cpu,
@@ -84,6 +85,7 @@ button {
 }
 
 #custom-apps:hover,
+#custom-tray-toggle:hover,
 #custom-darkman:hover,
 #pulseaudio:hover {
   background: @module-hi;
