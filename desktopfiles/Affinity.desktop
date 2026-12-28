@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Affinity
+Exec=affinity %F
+Icon=affinity
+Keywords=Photo;Designer;Publisher;Image;Editor;Thumbnail;
+Terminal=false
+StartupWMClass=affinity.exe
