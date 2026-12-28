@@ -8,3 +8,14 @@ bell-features = no-title,no-attention,audio
 window-padding-x = 8
 window-padding-y = 8
 window-padding-balance = true
+
+# New windows always start in ~, not the focused terminal's cwd
+window-inherit-working-directory = false
+working-directory = home
+
+# Default writes the screen to /tmp/.../screen.txt and pastes its path; pass the key through instead
+keybind = ctrl+shift+j=unbind
+keybind = super+ctrl+shift+j=unbind
+keybind = ctrl+alt+shift+j=unbind
+# Default toggles the terminal inspector
+keybind = ctrl+shift+i=unbind
