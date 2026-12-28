@@ -6,6 +6,9 @@
 #   capture-save --path <type> <ext>   Only create the folder and print the path,
 #                                      for tools that write the file themselves.
 #
+# While a project is active (capture-project), files go straight to its
+# folder instead of the dated one.
+#
 # ~/Capture can be a link to a bigger drive; on the desktop it leads to
 # /mnt/hdd-storage/Capture.
 # The one place that knows the inbox layout; the other capture-* scripts use it.
@@ -14,14 +17,16 @@ set -euo pipefail
 path_only=
 if [ "$1" = "--path" ]; then path_only=1; shift; fi
 
+now=$(date +%Y%m%d-%H%M%S)
 inbox="$HOME/Capture"
-if [ -L "$inbox" ] && [ ! -d "$inbox" ]; then
+if dir=$(capture-project path); then
+  :
+elif [ -L "$inbox" ] && [ ! -d "$inbox" ]; then
   notify-send "Not saved to the inbox" "$(readlink "$inbox") is missing. Is the drive mounted?"
   exit 1
+else
+  dir="$inbox/${now:0:4}-${now:4:2}-${now:6:2}"
 fi
-
-now=$(date +%Y%m%d-%H%M%S)
-dir="$inbox/${now:0:4}-${now:4:2}-${now:6:2}"
 file="$dir/$now-$1.$2"
 
 mkdir -p "$dir"

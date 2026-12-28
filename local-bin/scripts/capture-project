@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# capture-project — projects, such as a video idea: one folder each in ~/Content.
+# While one is active, capture-save puts captures there instead of the inbox.
+#
+#   capture-project new     Ask for a working title, create the folder with a
+#                           notes.md and open the note. Does not make it active.
+#   capture-project switch  Pick the active project, or none.
+#   capture-project path    Print the active project's folder; fail if none is.
+#   capture-project status  Print the waybar button (custom/capture).
+#
+# There is no other record of a project: archive or delete its folder when it is
+# done. The active one is the link ~/Content/.active.
+set -euo pipefail
+
+content="$HOME/Content"
+active="$content/.active"
+
+fail() { notify-send -- "$1" "$2"; exit 1; }
+refresh_bar() { pkill -RTMIN+3 -x waybar || true; }
+need_content() {
+  [ ! -L "$content" ] || [ -d "$content" ] \
+    || fail "Projects cannot be reached" "$(readlink "$content") is missing. Is the drive mounted?"
+}
+
+activate() {
+  ln -sfn -- "$1" "$active"
+  refresh_bar
+}
+
+path() {
+  [ -L "$active" ] || return 1
+  if [ ! -d "$active" ]; then
+    notify-send -- "No active project anymore" "The folder $(readlink "$active") is gone. Captures go to the inbox."
+    rm -f "$active"
+    refresh_bar
+    return 1
+  fi
+  echo "$content/$(readlink "$active")"
+}
+
+# "Größe & Tempo!" becomes groesse-tempo
+folder_name() {
+  sed 's/[äÄ]/ae/g; s/[öÖ]/oe/g; s/[üÜ]/ue/g; s/ß/ss/g' <<< "$1" \
+    | iconv -c -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:]' '[:lower:]' \
+    | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g'
+}
+
+new() {
+  local title name
+  need_content
+  title=$(rofi -dmenu -p "Working title" -theme-str 'listview { enabled: false; }' < /dev/null) || exit 0
+  name=$(folder_name "$title")
+  [ -n "$name" ] || fail "No project created" "The title needs at least one letter or digit."
+
+  mkdir -p "$content/$name"
+  # An existing project keeps its note, which is opened again.
+  [ -e "$content/$name/notes.md" ] || printf '# %s\n\n' "$title" > "$content/$name/notes.md"
+  exec ghostty --gtk-single-instance=false --working-directory="$content/$name" -e nvim notes.md
+}
+
+switch() {
+  local names=() choice none="None, use the inbox"
+  need_content
+  # Most recently changed first
+  mapfile -t names < <(find "$content/" -mindepth 1 -maxdepth 1 -type d -not -name '.*' -printf '%T@ %f\n' \
+    | sort -rn | cut -d' ' -f2-)
+  choice=$(printf '%s\n' "$none" "${names[@]}" | rofi -dmenu -i -no-custom -format i -p "Active project") || exit 0
+  if [ "$choice" = 0 ]; then
+    rm -f "$active"
+    refresh_bar
+  else
+    activate "${names[$((choice - 1))]}"
+  fi
+}
+
+status() {
+  local dir
+  if dir=$(path); then
+    jq -cn --arg name "$(basename "$dir")" \
+      '{text: "<span weight=\"900\"></span>", class: "project", tooltip: ("Capture for: " + ($name | @html))}'
+  else
+    jq -cn '{text: "", tooltip: "Capture to the inbox"}'
+  fi
+}
+
+case "${1:-}" in
+  new | switch | path | status) "$1" ;;
+  *)
+    echo "usage: capture-project new | switch | path | status" >&2
+    exit 2
+    ;;
+esac

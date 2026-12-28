@@ -13,6 +13,8 @@ tools=(
   "  Record a region|capture-clip start"
   "  Record a region with sound|capture-clip start --sound"
   "  Open the latest captures|capture-open"
+  "  New project|capture-project new"
+  "  Switch project|capture-project switch"
 )
 
 # While a clip is being recorded, stopping it is the likeliest thing to want.

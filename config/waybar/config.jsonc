@@ -57,10 +57,12 @@
     "interval": "once",
   },
   "custom/capture": {
-    "format": "",
-    "on-click": "$HOME/.local/bin/scripts/capture-menu",
-    "tooltip-format": "Capture",
+    // Shows another icon while a project is active
+    "exec": "$HOME/.local/bin/scripts/capture-project status",
     "interval": "once",
+    "signal": 3,
+    "return-type": "json",
+    "on-click": "$HOME/.local/bin/scripts/capture-menu",
   },
   // Only visible while capture-clip is recording
   "custom/recording": {

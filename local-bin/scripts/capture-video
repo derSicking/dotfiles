@@ -13,7 +13,7 @@ file=$(capture-save --path video mp4)
 dir=$(dirname "$file")
 # Work in a hidden folder, so a failed download leaves nothing behind.
 work=$(mktemp -d "$dir/.download.XXXXXX")
-trap 'rm -rf "$work"; rmdir --ignore-fail-on-non-empty "$dir"' EXIT
+trap 'rm -rf "$work"; [[ "$dir" != "$HOME/Capture/"* ]] || rmdir --ignore-fail-on-non-empty "$dir"' EXIT
 
 notify-send -- "Downloading video" "$url"
 # The mp4 preset picks H.264, which editors and chats can open. Running live

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# capture-open — open the most recent day in the capture inbox in the file
-# manager. Started from capture-menu.
+# capture-open — open the folder of the active project, or else the most recent day
+# in the capture inbox, in the file manager. Started from capture-menu.
 set -euo pipefail
 shopt -s nullglob
+
+! project=$(capture-project path) || exec xdg-open "$project"
 
 days=("$HOME"/Capture/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)    # sorted by date
 if [ ${#days[@]} -eq 0 ]; then

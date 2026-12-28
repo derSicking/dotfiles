@@ -55,7 +55,7 @@ start() {
   work=$(mktemp -d "$dir/.recording.XXXXXX")
   capture-frame "$region" &
   frame=$!
-  trap 'kill "$frame" 2>/dev/null || true; rm -rf "$work" "$pidfile"; rmdir --ignore-fail-on-non-empty "$dir"; refresh_bar' EXIT
+  trap 'kill "$frame" 2>/dev/null || true; rm -rf "$work" "$pidfile"; [[ "$dir" != "$HOME/Capture/"* ]] || rmdir --ignore-fail-on-non-empty "$dir"; refresh_bar' EXIT
 
   wf-recorder "${args[@]}" -f "$work/clip.mp4" > "$work/log" 2>&1 &
   echo $! > "$pidfile"
