@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # capture-save — write stdin to the capture inbox and print the new file's path.
 #
-#   capture-save <type> <ext>          e.g. `capture-save shot png` writes
+#   capture-save <type> <ext> [title]  e.g. `capture-save shot png` writes
 #                                      ~/Capture/2026-12-01/20261201-143012-shot.png
+#                                      A title is added to the name as -a-few-words.
 #   capture-save --path <type> <ext>   Only create the folder and print the path,
 #                                      for tools that write the file themselves.
 #
@@ -27,7 +28,8 @@ elif [ -L "$inbox" ] && [ ! -d "$inbox" ]; then
 else
   dir="$inbox/${now:0:4}-${now:4:2}-${now:6:2}"
 fi
-file="$dir/$now-$1.$2"
+words=$(capture-slug "${3:-}")
+file="$dir/$now-$1${words:+-$words}.$2"
 
 mkdir -p "$dir"
 [ -n "$path_only" ] || cat > "$file"

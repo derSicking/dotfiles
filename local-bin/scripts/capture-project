@@ -38,18 +38,11 @@ path() {
   echo "$content/$(readlink "$active")"
 }
 
-# "Größe & Tempo!" becomes groesse-tempo
-folder_name() {
-  sed 's/[äÄ]/ae/g; s/[öÖ]/oe/g; s/[üÜ]/ue/g; s/ß/ss/g' <<< "$1" \
-    | iconv -c -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:]' '[:lower:]' \
-    | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g'
-}
-
 new() {
   local title name
   need_content
   title=$(rofi -dmenu -p "Working title" -theme-str 'listview { enabled: false; }' < /dev/null) || exit 0
-  name=$(folder_name "$title")
+  name=$(capture-slug "$title")
   [ -n "$name" ] || fail "No project created" "The title needs at least one letter or digit."
 
   mkdir -p "$content/$name"

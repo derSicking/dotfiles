@@ -67,7 +67,7 @@ start() {
   fi
   mv "$work/clip.mp4" "$file"
   printf 'file://%s\r\n' "$file" | wl-copy -t text/uri-list
-  notify-send "Clip saved" "$(basename "$file")"
+  capture-name --announce "Clip saved" "$file" > /dev/null 2>&1 &
 }
 
 case "${1:-}" in

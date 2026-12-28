@@ -12,6 +12,7 @@ tools=(
   "  Download the video from the copied link|capture-video"
   "  Record a region|capture-clip start"
   "  Record a region with sound|capture-clip start --sound"
+  "  Name a capture|capture-name"
   "  Open the latest captures|capture-open"
   "  New project|capture-project new"
   "  Switch project|capture-project switch"

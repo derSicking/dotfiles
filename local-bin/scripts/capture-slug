@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# capture-slug <text> — turn a few words into a part of a file name:
+# "Größe & Tempo!" becomes groesse-tempo. Prints nothing if no letter or digit
+# is left. Used by the other capture-* scripts.
+set -euo pipefail
+
+sed 's/[äÄ]/ae/g; s/[öÖ]/oe/g; s/[üÜ]/ue/g; s/ß/ss/g' <<< "$1" \
+  | iconv -c -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:]' '[:lower:]' \
+  | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-60 | sed -E 's/-+$//'

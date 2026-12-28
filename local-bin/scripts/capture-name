@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# capture-name — give a capture a few words, so its file name says what it is:
+# 20261228-171818-clip.mp4 becomes 20261228-171818-clip-boss-fight.mp4.
+#
+#   capture-name                      Pick one of the latest captures, from the
+#                                     inbox and all projects, and name it.
+#   capture-name <file>               Name this capture.
+#   capture-name --announce <title> <file>
+#                                     Show a notification for a new capture;
+#                                     clicking it names the capture.
+#
+# The prompt starts with the current words, so this also renames.
+set -euo pipefail
+
+previews="${XDG_CACHE_HOME:-$HOME/.cache}/capture-previews"
+pattern='^([0-9]{8}-[0-9]{6}-[a-z]+)(-(.+))?\.([a-z0-9]+)$'
+
+fail() { notify-send -- "$1" "$2"; exit 1; }
+
+# Print the path of a small picture of an image or video, or nothing for other
+# files. Named after the part of the file name that a rename keeps.
+preview() {
+  local stem picture
+  [[ "$(basename "$1")" =~ $pattern ]] || return 0
+  stem=${BASH_REMATCH[1]}
+  picture="$previews/$stem.png"
+  if [ ! -s "$picture" ]; then
+    mkdir -p "$previews"
+    case $1 in
+      *.png | *.jpeg | *.webp | *.gif) magick "$1[0]" -thumbnail '512x512>' "$picture" ;;
+      *.mp4) ffmpeg -v error -y -i "$1" -vf 'thumbnail=30,scale=512:-2' -frames:v 1 "$picture" < /dev/null ;;
+      *) return 0 ;;
+    esac 2> /dev/null || return 0
+  fi
+  echo "$picture"
+}
+
+# Print the start of a saved text, or the address of a bookmark, wrapped to $2
+# columns and cut to $3 lines; nothing for other files.
+excerpt() {
+  case $1 in
+    *.txt) head -c 4000 "$1" ;;
+    *.desktop) sed -n 's/^URL=//p' "$1" ;;
+  esac | iconv -c -f UTF-8 -t UTF-8 | tr -d '\000-\010\013-\037' | expand -t 4 \
+    | sed '/[^[:space:]]/,$!d' | fold -s -w "$2" | head -n "$3" || true
+}
+
+# Escape text for rofi's markup.
+escape() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' <<< "$1"; }
+
+announce() {
+  local picture clicked
+  picture=$(preview "$2")
+  clicked=$(notify-send --expire-time=6000 --action=default="Name it" ${picture:+--icon="$picture"} \
+    -- "$1" "$(basename "$2")"$'\n'"Click to name it")
+  [ "$clicked" != default ] || name "$2"
+}
+
+name() {
+  local file=$1 dir stem words ext text slug new picture message found
+  dir=$(dirname "$file")
+  [[ "$(basename "$file")" =~ $pattern ]] || fail "Cannot name this file" "$(basename "$file") is not a capture."
+  stem=${BASH_REMATCH[1]} words=${BASH_REMATCH[3]//-/ } ext=${BASH_REMATCH[4]}
+
+  # It may have been renamed since its notification appeared.
+  if [ ! -e "$file" ]; then
+    found=("$dir/$stem"*."$ext")
+    [ -e "${found[0]}" ] || fail "Cannot name this capture" "$(basename "$file") is gone."
+    name "${found[0]}"
+    return
+  fi
+
+  # File managers show the Name of a bookmark, not its file name.
+  [ "$ext" != desktop ] || words=$(sed -n 's/^Name=//p' "$file")
+
+  picture=$(preview "$file")
+  # Rofi reads the message as markup, and makes it slightly too low for many
+  # lines, so an empty one at the end keeps the last from being cut off.
+  message=$(escape "$(excerpt "$file" 90 10)")
+  text=$(rofi -dmenu -p "Name" -filter "$words" ${message:+-mesg "$message"$'\n'} -theme-str "
+    entry { placeholder: \"A few words\"; }
+    mainbox { children: [ inputbar ${message:+, message} ${picture:+, picture} ]; }
+    ${picture:+picture { padding: 8px; children: [ icon-picture ]; \}
+    icon-picture { filename: \"$picture\"; size: 340px; background-color: transparent; \}}" < /dev/null) || exit 0
+
+  slug=$(capture-slug "$text")
+  new="$dir/$stem${slug:+-$slug}.$ext"
+  if [ "$ext" = desktop ] && [ -n "$slug" ]; then
+    TEXT=${text//\\/\\\\} awk '/^Name=/ { print "Name=" ENVIRON["TEXT"]; next } 1' "$file" > "$dir/.$stem.tmp"
+    mv "$dir/.$stem.tmp" "$file"
+  fi
+  [ "$new" != "$file" ] || return 0
+  [ ! -e "$new" ] || fail "Not renamed" "$(basename "$new") already exists."
+  mv "$file" "$new"
+
+  # A finished clip is on the clipboard as a file, under its old name.
+  if [ "$(wl-paste --type text/uri-list 2>/dev/null | tr -d '\r\n')" = "file://$file" ]; then
+    printf 'file://%s\r\n' "$new" | wl-copy -t text/uri-list
+  fi
+}
+
+pick() {
+  local files=() file base stem kind words named place label text index
+  mapfile -t files < <(find "$HOME/Capture/" "$HOME/Content/" -mindepth 2 -maxdepth 2 -type f \
+    -regextype posix-extended -regex '.*/[0-9]{8}-[0-9]{6}-[a-z]+(-[^/]+)?\.[a-z0-9]+' -printf '%f\t%p\n' 2>/dev/null \
+    | sort -r | head -n 50 | cut -f2)
+  [ ${#files[@]} -gt 0 ] || fail "No captures yet" "There is nothing to name."
+
+  # A row shows the first line of its display text, the pane beside the list all
+  # of it. Rows end in \x1e because that text contains newlines.
+  index=$(for file in "${files[@]}"; do
+    base=$(basename "$file")
+    [[ "$base" =~ $pattern ]]
+    stem=${BASH_REMATCH[1]} words=${BASH_REMATCH[3]//-/ } kind=${BASH_REMATCH[1]##*-}
+    named=$words
+    if [ -z "$words" ] && [ "$kind" = text ]; then
+      words="“$(head -c 200 "$file" | tr -s '[:space:][:cntrl:]' ' ' | cut -c1-50)”"
+    fi
+    [ "$kind" != bookmark ] || words=$(sed -n 's/^Name=//p' "$file")
+    words=$(escape "$words")
+    # Dimmed: a hint at the content, not part of the file name.
+    [ -n "$named" ] || words="<span alpha=\"50%\" style=\"italic\">$words</span>"
+    place=""
+    [[ "$file" != "$HOME/Content/"* ]] || place="  ($(basename "$(dirname "$file")"))"
+    printf -v label '%s-%s %s:%s  %-8s  %s%s' "${stem:4:2}" "${stem:6:2}" "${stem:9:2}" "${stem:11:2}" \
+      "$kind" "$words" "$place"
+    text=$(escape "$(excerpt "$file" 56 13)")
+    printf '%s\0display\x1f%s\x1ficon\x1f%s\x1e' "$label ${text//$'\n'/ }" \
+      "$label${text:+$'\n\n'$text}" "$(preview "$file")"
+  done | rofi -dmenu -sep '\x1e' -markup-rows -i -no-custom -format i -p "Name a capture" -show-icons -theme-str '
+    window { width: 1200px; height: 420px; }
+    mainbox { children: [ inputbar, content ]; }
+    content { orientation: horizontal; spacing: 12px; children: [ listview, preview ]; }
+    listview { lines: 14; }
+    preview { orientation: vertical; expand: false; width: 580px; spacing: -340px;
+              children: [ textbox-current-entry, icon-current-entry ]; }
+    textbox-current-entry { expand: true; vertical-align: 0;
+                            text-color: @foreground; background-color: transparent; }
+    icon-current-entry { expand: false; size: 340px; background-color: transparent; }') || exit 0
+  name "${files[$index]}"
+}
+
+case "${1:-}" in
+  "") pick ;;
+  --announce) announce "$2" "$3" ;;
+  *) name "$1" ;;
+esac

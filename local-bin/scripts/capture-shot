@@ -47,4 +47,5 @@ flameshot screen "${args[@]}" > "$shot"
 
 # Copy first, so the shot is not lost if the inbox cannot be reached.
 wl-copy -t image/png < "$shot"
-capture-save shot png < "$shot" > /dev/null
+file=$(capture-save shot png < "$shot")
+capture-name --announce "Screenshot saved" "$file" > /dev/null 2>&1 &

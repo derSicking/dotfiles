@@ -4,6 +4,8 @@
 # Started from capture-menu.
 set -euo pipefail
 
+announce() { capture-name --announce "$1" "$2" > /dev/null 2>&1 & }
+
 # Print the page's title, or nothing if it has none or cannot be read.
 page_title() {
   curl -sL --proto '=http,https' --proto-redir '=http,https' --max-time 15 --compressed \
@@ -16,12 +18,12 @@ print(" ".join(html.unescape(title[1]).split()) if title else "")' || true
 
 # A desktop entry of type Link, the counterpart of a Windows web shortcut.
 save_bookmark() {
-  local title
+  local title file
   title=$(page_title "$1")
   title=${title:-$1}
-  printf '[Desktop Entry]\nType=Link\nName=%s\nURL=%s\nIcon=text-html\n' \
-    "${title//\\/\\\\}" "${1//\\/\\\\}" | capture-save bookmark desktop > /dev/null
-  notify-send -- "Bookmark saved" "$title"
+  file=$(printf '[Desktop Entry]\nType=Link\nName=%s\nURL=%s\nIcon=text-html\n' \
+    "${title//\\/\\\\}" "${1//\\/\\\\}" | capture-save bookmark desktop "$title")
+  announce "Bookmark saved" "$file"
 }
 
 types=$(wl-paste --list-types 2>/dev/null) || types=""
@@ -42,4 +44,4 @@ else
   exit 1
 fi
 
-notify-send "Saved to the inbox" "$(basename "$file")"
+announce "Clipboard saved" "$file"

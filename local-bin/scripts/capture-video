@@ -23,5 +23,7 @@ title=$(yt-dlp --no-playlist -t mp4 --embed-metadata --match-filters '!is_live' 
   || fail "Download failed" "$url"
 [ -s "$work/video.mp4" ] || fail "No video saved" "$url"
 
+words=$(capture-slug "$title")
+file="${file%.mp4}${words:+-$words}.mp4"
 mv "$work/video.mp4" "$file"
-notify-send -- "Video saved" "$title"
+capture-name --announce "Video saved" "$file" > /dev/null 2>&1 &
