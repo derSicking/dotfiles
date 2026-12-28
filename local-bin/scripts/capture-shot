@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# capture-shot — select a screen region; save it to the capture inbox and copy it.
+# Bound to Print in sway/config.d/60-bindings-screenshot.conf.
+set -euo pipefail
+
+region=$(slurp)    # Esc exits non-zero, which ends the script here
+
+now=$(date +%Y%m%d-%H%M%S)
+dir="$HOME/Capture/${now:0:4}-${now:4:2}-${now:6:2}"
+file="$dir/$now-shot.png"
+
+mkdir -p "$dir"
+grim -g "$region" "$file"
+wl-copy -t image/png < "$file"
