@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# capture-clip — record a screen region to the capture inbox and put the file on
+# the clipboard. Started from capture-menu.
+#
+#   capture-clip start [--sound]  Select a region and record it, until stopped.
+#                                 --sound adds what you hear, not the microphone.
+#                                 capture-frame outlines the region meanwhile.
+#   capture-clip stop             Finish the recording.
+#   capture-clip running          Succeed if a recording is running.
+#   capture-clip status           Print the waybar indicator (custom/recording).
+set -euo pipefail
+
+pidfile="$XDG_RUNTIME_DIR/capture-clip.pid"
+
+fail() { notify-send -- "$1" "$2"; exit 1; }
+running() { [ -s "$pidfile" ] && [ "$(cat "/proc/$(< "$pidfile")/comm" 2>/dev/null)" = wf-recorder ]; }
+refresh_bar() { pkill -RTMIN+2 -x waybar || true; }
+
+# Every audio bus is played through the headphone output, so its monitor carries
+# all of what is heard. The default sink is only one of the buses.
+heard() {
+  local sink
+  sink=$(pactl list short sinks | awk '$2 ~ /^alsa_output/ && /RUNNING/ { print $2; exit }')
+  echo "${sink:-$(pactl get-default-sink)}.monitor"
+}
+
+# The AV1 encoder of the graphics card works in blocks of 64x16 pixels and fills
+# up other sizes with a green edge. Grow the region "X,Y WxH" to whole blocks,
+# within its monitor. A full 1080 pixels high becomes 1072.
+fit_region() {
+  swaymsg -t get_outputs | jq -r --arg region "$1" '
+    def fit($size; $block; $max): [(($size / $block) | ceil), (($max / $block) | floor)] | min * $block;
+    ($region | [scan("-?[0-9]+") | tonumber]) as [$x, $y, $w, $h]
+    | first(.[] | select(.active).rect
+        | select($x >= .x and $y >= .y and $x + $w <= .x + .width and $y + $h <= .y + .height)) as $o
+    | fit($w; 64; $o.width) as $fw | fit($h; 16; $o.height) as $fh
+    | "\([$x, $o.x + $o.width - $fw] | min),\([$y, $o.y + $o.height - $fh] | min) \($fw)x\($fh)"'
+}
+
+start() {
+  running && fail "Already recording" "Stop the current recording first."
+  region=$(slurp)    # Esc exits non-zero, which ends the script here
+
+  region=$(fit_region "$region")
+  [ -n "$region" ] || fail "Cannot record this region" "It has to be on one monitor."
+
+  # Encoding on the graphics card leaves the processor to the game. Fedora has no
+  # H.264 there, and VLC shows clips from its software H.264 encoder as black.
+  args=(-g "$region" -c av1_vaapi -d /dev/dri/renderD128)
+  [ "${1:-}" != "--sound" ] || args+=(--audio="$(heard)" -C aac)
+
+  file=$(capture-save --path clip mp4)
+  dir=$(dirname "$file")
+  # Work in a hidden folder, so a failed recording leaves nothing behind.
+  work=$(mktemp -d "$dir/.recording.XXXXXX")
+  capture-frame "$region" &
+  frame=$!
+  trap 'kill "$frame" 2>/dev/null || true; rm -rf "$work" "$pidfile"; rmdir --ignore-fail-on-non-empty "$dir"; refresh_bar' EXIT
+
+  wf-recorder "${args[@]}" -f "$work/clip.mp4" > "$work/log" 2>&1 &
+  echo $! > "$pidfile"
+  refresh_bar
+  wait $! || true
+
+  if [ ! -s "$work/clip.mp4" ]; then
+    fail "Recording failed" "$(tail -n 1 "$work/log")"
+  fi
+  mv "$work/clip.mp4" "$file"
+  printf 'file://%s\r\n' "$file" | wl-copy -t text/uri-list
+  notify-send "Clip saved" "$(basename "$file")"
+}
+
+case "${1:-}" in
+  start) start "${2:-}" ;;
+  stop) ! running || kill -INT "$(< "$pidfile")" ;;
+  running) running ;;
+  status) ! running || echo '{"text":"<span weight=\"900\"></span> REC","class":"recording","tooltip":"Recording a clip — click to stop"}' ;;
+  *)
+    echo "usage: capture-clip start [--sound] | stop | running | status" >&2
+    exit 2
+    ;;
+esac

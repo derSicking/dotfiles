@@ -23,6 +23,8 @@ dotfiles.
 - cliphist
 - flameshot
 - yt-dlp
+- wf-recorder
+- gtk-layer-shell and python3-gobject
 - tesseract (with the `eng` and `deu` language packs)
 - herdr
 

@@ -12,7 +12,7 @@
   "reload_style_on_change": true,
   "spacing": 0, // Modules are separated by their borders
   // Choose the order of the modules
-  "modules-left": ["custom/apps", "custom/capture", "sway/mode"],
+  "modules-left": ["custom/apps", "custom/capture", "custom/recording", "sway/mode"],
   "modules-center": ["sway/workspaces"],
   "modules-right": [
     // "idle_inhibitor",
@@ -61,6 +61,14 @@
     "on-click": "$HOME/.local/bin/scripts/capture-menu",
     "tooltip-format": "Capture",
     "interval": "once",
+  },
+  // Only visible while capture-clip is recording
+  "custom/recording": {
+    "exec": "$HOME/.local/bin/scripts/capture-clip status",
+    "interval": "once",
+    "signal": 2,
+    "return-type": "json",
+    "on-click": "$HOME/.local/bin/scripts/capture-clip stop",
   },
   "sway/workspaces": {
     "disable-scroll": true,

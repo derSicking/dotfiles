@@ -10,8 +10,13 @@ tools=(
   "  Copy text from the screen (OCR)|capture-ocr"
   "  Save clipboard to the inbox|capture-clipboard"
   "  Download the video from the copied link|capture-video"
+  "  Record a region|capture-clip start"
+  "  Record a region with sound|capture-clip start --sound"
   "  Open the latest captures|capture-open"
 )
+
+# While a clip is being recorded, stopping it is the likeliest thing to want.
+! capture-clip running || tools=("  Stop recording|capture-clip stop" "${tools[@]}")
 
 index=$(printf '%s\n' "${tools[@]%%|*}" \
   | rofi -dmenu -i -no-custom -format i -p "Capture" -theme-str "listview { lines: ${#tools[@]}; }") || exit 0

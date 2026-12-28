@@ -65,6 +65,7 @@ button {
 
 #custom-apps,
 #custom-capture,
+#custom-recording,
 #custom-tray-toggle,
 #custom-darkman,
 #clock,
@@ -81,17 +82,23 @@ button {
 
 /* Leftmost module: divider on the inside edge instead */
 #custom-apps,
-#custom-capture {
+#custom-capture,
+#custom-recording {
   border-left: none;
   border-right: 1px solid @border;
 }
 
 #custom-apps:hover,
 #custom-capture:hover,
+#custom-recording:hover,
 #custom-tray-toggle:hover,
 #custom-darkman:hover,
 #pulseaudio:hover {
   background: @module-hi;
+}
+
+#custom-recording {
+  color: @urgent;
 }
 
 #pulseaudio.muted {
