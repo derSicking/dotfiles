@@ -5,6 +5,9 @@ Monitor-first workspace navigation for sway.
   sway-ws monitor <output> <home>  Focus <output>, keeping whatever workspace
                                    it shows. If <output> is already focused,
                                    go to its home workspace <home> instead.
+  sway-ws monitor <output> <home> --move
+                                   Send the focused window there by the same
+                                   rule; focus stays where it is.
   sway-ws new [--move]             Open the lowest unused workspace number on
                                    the focused output; with --move, take the
                                    focused window along.
@@ -35,11 +38,13 @@ def focused_output():
     return next(o['name'] for o in sway('-t', 'get_outputs') if o['focused'])
 
 
-def monitor(output, home):
+def monitor(output, home, move):
     if focused_output() == output:
-        command(f'workspace number {home}')
+        target = f'workspace number {home}'
+        command(f'move container to {target}' if move else target)
     else:
-        command(f'focus output {output}')
+        target = f'output {output}'
+        command(f'move container to {target}' if move else f'focus {target}')
 
 
 def new(move):
@@ -52,8 +57,8 @@ def new(move):
 
 
 def main(argv):
-    if len(argv) == 3 and argv[0] == 'monitor':
-        monitor(argv[1], argv[2])
+    if argv[:1] == ['monitor'] and (len(argv) == 3 or argv[3:] == ['--move']):
+        monitor(argv[1], argv[2], move=len(argv) == 4)
     elif argv in (['new'], ['new', '--move']):
         new(move=len(argv) == 2)
     else:
