@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# capture-open — open the most recent day in the capture inbox in the file
+# manager. Started from capture-menu.
+set -euo pipefail
+shopt -s nullglob
+
+days=("$HOME"/Capture/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)    # sorted by date
+if [ ${#days[@]} -eq 0 ]; then
+  notify-send "No captures yet" "The inbox in ~/Capture is empty."
+  exit 1
+fi
+
+exec xdg-open "${days[-1]}"

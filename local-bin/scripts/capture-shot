@@ -45,10 +45,5 @@ trap 'rm -f "$shot"' EXIT
 flameshot screen "${args[@]}" > "$shot"
 [ -s "$shot" ]
 
-now=$(date +%Y%m%d-%H%M%S)
-dir="$HOME/Capture/${now:0:4}-${now:4:2}-${now:6:2}"
-file="$dir/$now-shot.png"
-
-mkdir -p "$dir"
-cp "$shot" "$file"
+file=$(capture-save shot png < "$shot")
 wl-copy -t image/png < "$file"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# capture-menu — pick a capture tool. Opened by the inbox button in waybar.
+# Add a tool as one more "label|command" line.
+set -euo pipefail
+
+tools=(
+  "  Screenshot a region|capture-shot"
+  "  Screenshot the window|capture-shot window"
+  "  Screenshot the monitor|capture-shot monitor"
+  "  Copy text from the screen (OCR)|capture-ocr"
+  "  Save clipboard to the inbox|capture-clipboard"
+  "  Open the latest captures|capture-open"
+)
+
+index=$(printf '%s\n' "${tools[@]%%|*}" \
+  | rofi -dmenu -i -no-custom -format i -p "Capture" -theme-str "listview { lines: ${#tools[@]}; }") || exit 0
+
+read -ra command <<< "${tools[$index]#*|}"
+exec "${command[@]}"

@@ -64,6 +64,7 @@ button {
 /* ── Modules ─────────────────────────────────────────────── */
 
 #custom-apps,
+#custom-capture,
 #custom-tray-toggle,
 #custom-darkman,
 #clock,
@@ -79,12 +80,14 @@ button {
 }
 
 /* Leftmost module: divider on the inside edge instead */
-#custom-apps {
+#custom-apps,
+#custom-capture {
   border-left: none;
   border-right: 1px solid @border;
 }
 
 #custom-apps:hover,
+#custom-capture:hover,
 #custom-tray-toggle:hover,
 #custom-darkman:hover,
 #pulseaudio:hover {

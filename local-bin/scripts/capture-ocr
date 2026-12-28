@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# capture-ocr — select a screen region and copy the text in it. Reads English and
+# German. Nothing is saved; capture-clipboard can do that afterwards.
+# Bound to Ctrl+Print in sway/config.d/60-bindings-screenshot.conf.
+set -euo pipefail
+
+region=$(slurp)    # Esc exits non-zero, which ends the script here
+
+shot=$(mktemp --suffix=.png)
+trap 'rm -f "$shot"' EXIT
+grim -g "$region" "$shot"
+
+# Tesseract expects dark text on light paper at print resolution: enlarge the
+# region, and invert it when it is mostly dark.
+prepare=(-alpha off -colorspace Gray -resize 300%)
+[ "$(magick "$shot" -alpha off -colorspace Gray -format '%[fx:mean<0.5]' info:)" = 0 ] || prepare+=(-negate)
+text=$(magick "$shot" "${prepare[@]}" png:- \
+  | tesseract - - -l eng+deu --psm 6 -c page_separator='' 2>/dev/null)
+
+if [ -z "${text//[[:space:]]/}" ]; then
+  notify-send "No text found" "The clipboard is unchanged."
+  exit 1
+fi
+
+wl-copy -t text/plain <<< "$text"
+notify-send "Text copied" "$text"

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# capture-save — write stdin to the capture inbox and print the new file's path.
+#
+#   capture-save <type> <ext>   e.g. `capture-save shot png` writes
+#                               ~/Capture/2026-12-01/20261201-143012-shot.png
+#
+# The one place that knows the inbox layout; the other capture-* scripts use it.
+set -euo pipefail
+
+now=$(date +%Y%m%d-%H%M%S)
+dir="$HOME/Capture/${now:0:4}-${now:4:2}-${now:6:2}"
+file="$dir/$now-$1.$2"
+
+mkdir -p "$dir"
+cat > "$file"
+echo "$file"

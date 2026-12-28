@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# capture-clipboard — save the text or image on the clipboard to the capture
+# inbox. Started from capture-menu.
+set -euo pipefail
+
+types=$(wl-paste --list-types 2>/dev/null) || types=""
+
+# Plain text wins when both are offered: spreadsheets, for one, add a picture of
+# the copied cells. An image copied in a browser comes with HTML, not plain text.
+if grep -qE '^(text/plain|UTF8_STRING)' <<< "$types"; then
+  file=$(wl-paste --no-newline --type text/plain | capture-save text txt)
+elif mime=$(grep -m1 -x 'image/png' <<< "$types" || grep -m1 -xE 'image/(jpeg|webp|gif)' <<< "$types"); then
+  file=$(wl-paste --type "$mime" | capture-save image "${mime#image/}")
+else
+  notify-send "Nothing saved" "There is no text or image on the clipboard."
+  exit 1
+fi
+
+notify-send "Saved to the inbox" "$(basename "$file")"

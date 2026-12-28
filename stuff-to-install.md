@@ -22,6 +22,7 @@ dotfiles.
 - jq
 - cliphist
 - flameshot
+- tesseract (with the `eng` and `deu` language packs)
 - herdr
 
 `herdr` is not a distro package. Install it with:
