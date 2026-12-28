@@ -83,7 +83,6 @@
       "class<zoom>": "  ",
       "class<com.obsproject.Studio>": "  ",
       "class<com.github.wwmm.easyeffects|pavucontrol|org.pulseaudio.pavucontrol>": "  ",
-      "class<com.gabm.satty>": "  ",
       "class<mpv|vlc>": "  ",
       "class<minecraft-launcher|Minecraft.*|org.prismlauncher.PrismLauncher|ninjabrainbot-Main>": "  ",
     },
