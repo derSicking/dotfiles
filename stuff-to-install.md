@@ -20,6 +20,7 @@ dotfiles.
 - bat
 - htop
 - jq
+- cliphist
 - herdr
 
 `herdr` is not a distro package. Install it with:

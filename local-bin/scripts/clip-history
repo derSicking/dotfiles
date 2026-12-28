@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# clip-history — pick an entry from the clipboard history and copy it again.
+# Enter copies the entry, Ctrl+d deletes it and keeps the picker open.
+# Bound to $mod+v in sway/config.d/71-clipboard.conf, which also starts the
+# cliphist watchers that fill the history.
+#
+# Runs as a rofi script mode: started plainly it opens rofi, which then calls it
+# back (with ROFI_RETV set) for the list and for every keypress. That lets a
+# delete refresh the list inside the open window.
+set -euo pipefail
+
+if [ -z "${ROFI_RETV:-}" ]; then
+  # Ctrl+d is taken from rofi's forward delete, which keeps the Delete key.
+  # The preview pane shows text or an image, never both, so the negative spacing
+  # lets the two share the same space.
+  exec rofi -show clipboard -modes "clipboard:$(realpath "$0")" -i -show-icons \
+    -kb-remove-char-forward Delete -kb-custom-1 Control+d \
+    -theme-str '
+      window { width: 1200px; height: 420px; }
+      mainbox { children: [ inputbar, content ]; }
+      content { orientation: horizontal; spacing: 12px; children: [ listview, preview ]; }
+      listview { lines: 14; }
+      preview { orientation: vertical; expand: false; width: 580px; spacing: -340px;
+                children: [ textbox-current-entry, icon-current-entry ]; }
+      textbox-current-entry { expand: true; vertical-align: 0;
+                              text-color: @foreground; background-color: transparent; }
+      icon-current-entry { expand: false; size: 340px; background-color: transparent; }'
+fi
+
+previews="${XDG_CACHE_HOME:-$HOME/.cache}/cliphist/previews"
+mkdir -p "$previews"
+
+# Preview text for entry $1: the start of it, wrapped to the width of the pane.
+# Rofi shows it whole beside the list, and its first line as the row.
+make_text() {
+  cliphist decode <<< "$1"$'\t' | head -c 4000 | iconv -c -f UTF-8 -t UTF-8 \
+    | tr -d '\000-\010\013-\037' | expand -t 4 | sed '/[^[:space:]]/,$!d' \
+    | fold -s -w 56 | head -n 15 || true
+}
+
+# Print the rofi rows, newest first. Previews are created on first sight and
+# dropped once their entry has left the history. Rows end in \x1e because
+# preview texts contain newlines; filtering searches the unwrapped text.
+rows() {
+  local list id text display file
+  local -A live=()
+  printf '\0%s\x1f%s\x1e' prompt Clipboard no-custom true use-hot-keys true \
+    keep-selection true keep-filter true
+  # Read in one go: bash reads a pipe byte by byte, which is slow for a full history.
+  list=$(cliphist -preview-width 2000 list 2>/dev/null | tr -d '\000-\010\013-\037') || true
+  while IFS=$'\t' read -r id text; do
+    [ -n "$id" ] || continue
+    if [[ "$text" == '[[ binary data '* ]]; then
+      file="$previews/$id.png"
+      [ -e "$file" ] || cliphist decode <<< "$id"$'\t' \
+        | magick - -thumbnail '512x512>' "png:$file" 2>/dev/null || true
+      text=${text#'[[ binary data '}
+      printf '%s\0icon\x1f%s\x1finfo\x1fimage:%s\x1e' "Image ${text%' ]]'}" "$file" "$id"
+    else
+      file="$previews/$id.txt"
+      [ -e "$file" ] || make_text "$id" > "$file"
+      IFS= read -r -d '' display < "$file" || true
+      printf '%s\0display\x1f%s\x1finfo\x1ftext:%s\x1e' "$text" "${display%$'\n'}" "$id"
+    fi
+    live[$file]=1
+  done <<< "$list"
+  for file in "$previews"/*; do
+    [ -n "${live[$file]:-}" ] || rm -f "$file"
+  done
+}
+
+# Rofi waits for this script's output to close, so wl-copy, which stays around
+# to serve the clipboard, must not hold on to it.
+copy() {
+  cliphist decode <<< "${ROFI_INFO#*:}"$'\t' | wl-copy "$@" > /dev/null 2>&1
+}
+
+case $ROFI_RETV in
+  0)
+    # Rofi remembers the row separator, and misreads it if it is sent again.
+    printf '\0delim\x1f\x1e\n'
+    rows
+    ;;
+  1)
+    case ${ROFI_INFO:-} in
+      image:*) copy ;;
+      text:*) copy -t text/plain ;;
+    esac
+    ;;
+  10)
+    [ -z "${ROFI_INFO:-}" ] || cliphist delete <<< "${ROFI_INFO#*:}"$'\t'
+    rows
+    ;;
+esac
