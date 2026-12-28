@@ -21,6 +21,7 @@ dotfiles.
 - htop
 - jq
 - cliphist
+- flameshot
 - herdr
 
 `herdr` is not a distro package. Install it with:

@@ -1,14 +1,54 @@
 #!/usr/bin/env bash
-# capture-shot — select a screen region; save it to the capture inbox and copy it.
-# Bound to Print in sway/config.d/60-bindings-screenshot.conf.
+# capture-shot — take a screenshot in flameshot; save it to the capture inbox
+# and copy it.
+#
+#   capture-shot          Select a region by hand.
+#   capture-shot window   Start with the focused window selected.
+#   capture-shot monitor  Start with the whole focused monitor selected.
+#
+# Flameshot opens on the focused monitor. The selection can be adjusted and
+# annotated; Enter accepts, Esc cancels.
+# Bound in sway/config.d/60-bindings-screenshot.conf.
 set -euo pipefail
 
-region=$(slurp)    # Esc exits non-zero, which ends the script here
+# Flameshot numbers the monitors in the order sway lists them. Naming one skips
+# its monitor chooser.
+outputs=$(swaymsg -t get_outputs)
+args=(--number "$(jq 'map(.focused) | index(true)' <<< "$outputs")" --edit --raw)
+
+# Regions are WxH+X+Y, relative to the monitor.
+case "${1:-region}" in
+  region) ;;
+  window)
+    # A floating window can reach past the monitor, so keep to the visible part.
+    args+=(--region "$(swaymsg -t get_tree | jq -r --argjson outputs "$outputs" '
+      ($outputs[] | select(.focused).rect) as $o
+      | first(.. | objects | select(.focused? == true and has("rect"))).rect
+      | ([.x, $o.x] | max) as $x | ([.y, $o.y] | max) as $y
+      | ([.x + .width, $o.x + $o.width] | min) as $right
+      | ([.y + .height, $o.y + $o.height] | min) as $bottom
+      | "\($right - $x)x\($bottom - $y)+\($x - $o.x)+\($y - $o.y)"')")
+    ;;
+  monitor)
+    args+=(--region "$(jq -r '.[] | select(.focused).rect | "\(.width)x\(.height)+0+0"' <<< "$outputs")")
+    ;;
+  *)
+    echo "usage: capture-shot [region|window|monitor]" >&2
+    exit 2
+    ;;
+esac
+
+shot=$(mktemp --suffix=.png)
+trap 'rm -f "$shot"' EXIT
+
+# Cancelling makes flameshot exit non-zero, which ends the script here.
+flameshot screen "${args[@]}" > "$shot"
+[ -s "$shot" ]
 
 now=$(date +%Y%m%d-%H%M%S)
 dir="$HOME/Capture/${now:0:4}-${now:4:2}-${now:6:2}"
 file="$dir/$now-shot.png"
 
 mkdir -p "$dir"
-grim -g "$region" "$file"
+cp "$shot" "$file"
 wl-copy -t image/png < "$file"
