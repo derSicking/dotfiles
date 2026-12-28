@@ -5,6 +5,8 @@ config/rofi/theme.rasi
 config/dunst/dunstrc.d/
 
 # Generated at runtime
+config/OpenTabletDriver/Logs/
+config/OpenTabletDriver/Plugins/
 __pycache__/
 config/opencode/skills/synced/
 config/opencode/skills/.trash/

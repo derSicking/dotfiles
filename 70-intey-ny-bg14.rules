@@ -1,0 +1,6 @@
+# INTEY NY-BG14 graphics tablet: let the logged-in user's OpenTabletDriver use
+# it, and keep libinput from also treating it as a mouse. OpenTabletDriver's own
+# rules lack this model. Same form as its rules for the Parblo A609.
+KERNEL=="hidraw*", ATTRS{idVendor}=="0b57", ATTRS{idProduct}=="9095", TAG+="uaccess", TAG+="udev-acl"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0b57", ATTRS{idProduct}=="9095", TAG+="uaccess", TAG+="udev-acl"
+SUBSYSTEM=="input", ATTRS{idVendor}=="0b57", ATTRS{idProduct}=="9095", ENV{LIBINPUT_IGNORE_DEVICE}="1"

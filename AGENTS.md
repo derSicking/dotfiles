@@ -58,7 +58,10 @@ Per-window sway rules are auto-generated in `config/sway/config.d/` by
   `/etc/interception/udevmon.d/` (root).
 - `usde` — custom XKB symbols file (US layout + German umlauts); manually linked
   to `/usr/share/X11/xkb/symbols/` (root).
-- Neither has a `dotfile_link` script; linking them is a manual step.
+- `70-intey-ny-bg14.rules` — udev rule that lets OpenTabletDriver use the graphics
+  tablet; manually copied to `/etc/udev/rules.d/` (root).
+- None of them has a `dotfile_link` script; putting them in place is a manual
+  step.
 
 ## References & conventions
 
