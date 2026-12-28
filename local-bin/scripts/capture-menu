@@ -9,6 +9,7 @@ tools=(
   "  Screenshot the monitor|capture-shot monitor"
   "  Copy text from the screen (OCR)|capture-ocr"
   "  Save clipboard to the inbox|capture-clipboard"
+  "  Download the video from the copied link|capture-video"
   "  Open the latest captures|capture-open"
 )
 

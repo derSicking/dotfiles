@@ -1,14 +1,40 @@
 #!/usr/bin/env bash
-# capture-clipboard — save the text or image on the clipboard to the capture
-# inbox. Started from capture-menu.
+# capture-clipboard — save what is on the clipboard to the capture inbox: an
+# image, text, or a link as a bookmark that opens in the browser.
+# Started from capture-menu.
 set -euo pipefail
+
+# Print the page's title, or nothing if it has none or cannot be read.
+page_title() {
+  curl -sL --proto '=http,https' --proto-redir '=http,https' --max-time 15 --compressed \
+    -A 'Mozilla/5.0' -- "$1" 2>/dev/null | head -c 2000000 | python3 -c '
+import html, re, sys
+page = sys.stdin.buffer.read().decode("utf-8", "replace")
+title = re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S)
+print(" ".join(html.unescape(title[1]).split()) if title else "")' || true
+}
+
+# A desktop entry of type Link, the counterpart of a Windows web shortcut.
+save_bookmark() {
+  local title
+  title=$(page_title "$1")
+  title=${title:-$1}
+  printf '[Desktop Entry]\nType=Link\nName=%s\nURL=%s\nIcon=text-html\n' \
+    "${title//\\/\\\\}" "${1//\\/\\\\}" | capture-save bookmark desktop > /dev/null
+  notify-send -- "Bookmark saved" "$title"
+}
 
 types=$(wl-paste --list-types 2>/dev/null) || types=""
 
 # Plain text wins when both are offered: spreadsheets, for one, add a picture of
 # the copied cells. An image copied in a browser comes with HTML, not plain text.
 if grep -qE '^(text/plain|UTF8_STRING)' <<< "$types"; then
-  file=$(wl-paste --no-newline --type text/plain | capture-save text txt)
+  text=$(wl-paste --no-newline --type text/plain)
+  if [[ "$text" =~ ^[[:space:]]*(https?://[^[:space:]]+)[[:space:]]*$ ]]; then
+    save_bookmark "${BASH_REMATCH[1]}"
+    exit
+  fi
+  file=$(capture-save text txt <<< "$text")
 elif mime=$(grep -m1 -x 'image/png' <<< "$types" || grep -m1 -xE 'image/(jpeg|webp|gif)' <<< "$types"); then
   file=$(wl-paste --type "$mime" | capture-save image "${mime#image/}")
 else

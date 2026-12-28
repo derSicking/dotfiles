@@ -45,5 +45,6 @@ trap 'rm -f "$shot"' EXIT
 flameshot screen "${args[@]}" > "$shot"
 [ -s "$shot" ]
 
-file=$(capture-save shot png < "$shot")
-wl-copy -t image/png < "$file"
+# Copy first, so the shot is not lost if the inbox cannot be reached.
+wl-copy -t image/png < "$shot"
+capture-save shot png < "$shot" > /dev/null

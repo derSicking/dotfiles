@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# capture-video — download the video behind the link on the clipboard to the
+# capture inbox. Title and link are kept in the file's metadata.
+# Started from capture-menu.
+set -euo pipefail
+
+fail() { notify-send -- "$1" "$2"; exit 1; }
+
+url=$(wl-paste --no-newline --type text 2>/dev/null | tr -d '[:space:]') || url=""
+[[ "$url" =~ ^https?://[^/]+ ]] || fail "No link found" "Copy a web address first."
+
+file=$(capture-save --path video mp4)
+dir=$(dirname "$file")
+# Work in a hidden folder, so a failed download leaves nothing behind.
+work=$(mktemp -d "$dir/.download.XXXXXX")
+trap 'rm -rf "$work"; rmdir --ignore-fail-on-non-empty "$dir"' EXIT
+
+notify-send -- "Downloading video" "$url"
+# The mp4 preset picks H.264, which editors and chats can open. Running live
+# streams are skipped, as they would download until they end.
+title=$(yt-dlp --no-playlist -t mp4 --embed-metadata --match-filters '!is_live' \
+  --print after_move:title -o "$work/video.%(ext)s" -- "$url") \
+  || fail "Download failed" "$url"
+[ -s "$work/video.mp4" ] || fail "No video saved" "$url"
+
+mv "$work/video.mp4" "$file"
+notify-send -- "Video saved" "$title"

@@ -22,6 +22,7 @@ dotfiles.
 - jq
 - cliphist
 - flameshot
+- yt-dlp
 - tesseract (with the `eng` and `deu` language packs)
 - herdr
 
